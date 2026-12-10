@@ -1,0 +1,103 @@
+@model EmployeeFormViewModel
+@{
+    bool isEdit = Model.EmployeeId.HasValue && Model.EmployeeId.Value > 0;
+    ViewBag.Title = isEdit ? "Edit Employee" : "Create Employee";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">@ViewBag.Title</h1>
+    <a href="@Url.Action("Index", "Employees")" class="btn btn-outline-secondary btn-touch">Back to Directory</a>
+</div>
+
+<div class="portal-card p-3 p-md-4">
+    @using (Html.BeginForm(isEdit ? "Edit" : "Create", "Employees", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.EmployeeId)
+        @Html.ValidationSummary(false, "", new { @class = "text-danger small mb-3" })
+
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                @Html.LabelFor(m => m.EmployeeCode, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.EmployeeCode, new { @class = "form-control", required = "required", placeholder = "EMP-1007" })
+            </div>
+            <div class="col-12 col-md-4">
+                @Html.LabelFor(m => m.FirstName, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", required = "required" })
+            </div>
+            <div class="col-12 col-md-4">
+                @Html.LabelFor(m => m.LastName, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", required = "required" })
+            </div>
+
+            <div class="col-12 col-md-4">
+                @Html.LabelFor(m => m.Username, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.Username, new { @class = "form-control", required = "required" })
+            </div>
+            <div class="col-12 col-md-4">
+                @Html.LabelFor(m => m.Email, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", required = "required" })
+            </div>
+            @if (!isEdit)
+            {
+                <div class="col-12 col-md-4">
+                    @Html.LabelFor(m => m.InitialPassword, new { @class = "form-label fw-semibold" })
+                    @Html.PasswordFor(m => m.InitialPassword, new { @class = "form-control", required = "required", minlength = "8" })
+                </div>
+            }
+
+            <div class="col-12 col-md-4">
+                @Html.LabelFor(m => m.Phone, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", required = "required" })
+            </div>
+            <div class="col-12 col-md-4">
+                @Html.LabelFor(m => m.JobTitle, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.JobTitle, new { @class = "form-control", required = "required" })
+            </div>
+            <div class="col-12 col-md-4">
+                @Html.LabelFor(m => m.RoleId, new { @class = "form-label fw-semibold" })
+                @Html.DropDownListFor(m => m.RoleId, new SelectList(Model.AvailableRoles, "RoleId", "RoleName", Model.RoleId), "-- Select Role --", new { @class = "form-select", required = "required" })
+            </div>
+
+            <div class="col-12 col-md-4">
+                @Html.LabelFor(m => m.DepartmentId, new { @class = "form-label fw-semibold" })
+                @Html.DropDownListFor(m => m.DepartmentId, new SelectList(Model.AvailableDepartments, "DepartmentId", "DepartmentName", Model.DepartmentId), "-- Select Dept --", new { @class = "form-select", required = "required" })
+            </div>
+            <div class="col-12 col-md-4">
+                @Html.LabelFor(m => m.ManagerId, new { @class = "form-label fw-semibold" })
+                @Html.DropDownListFor(m => m.ManagerId, new SelectList(Model.AvailableManagers, "EmployeeId", "FullName", Model.ManagerId), "-- None --", new { @class = "form-select" })
+            </div>
+            <div class="col-12 col-md-2">
+                @Html.LabelFor(m => m.HireDate, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.HireDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", required = "required" })
+            </div>
+            <div class="col-12 col-md-2">
+                @Html.LabelFor(m => m.Salary, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.Salary, new { @class = "form-control", type = "number", step = "0.01", min = "15000", required = "required" })
+            </div>
+
+            <div class="col-12"><hr class="my-2" /><h2 class="h6 fw-bold">Primary Address (Normalized 3NF)</h2></div>
+            <div class="col-12 col-md-5">
+                @Html.LabelFor(m => m.Street, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.Street, new { @class = "form-control", required = "required" })
+            </div>
+            <div class="col-12 col-md-3">
+                @Html.LabelFor(m => m.City, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.City, new { @class = "form-control", required = "required" })
+            </div>
+            <div class="col-6 col-md-2">
+                @Html.LabelFor(m => m.StateCode, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.StateCode, new { @class = "form-control", required = "required" })
+            </div>
+            <div class="col-6 col-md-2">
+                @Html.LabelFor(m => m.PostalCode, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.PostalCode, new { @class = "form-control", required = "required" })
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-touch px-4">Save Employee</button>
+            <a href="@Url.Action("Index", "Employees")" class="btn btn-outline-secondary btn-touch">Cancel</a>
+        </div>
+    }
+</div>

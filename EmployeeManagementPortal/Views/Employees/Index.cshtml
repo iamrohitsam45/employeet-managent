@@ -1,0 +1,89 @@
+@using EmployeeManagementPortal.Security
+@model IList<EmployeeRowViewModel>
+@{
+    ViewBag.Title = "Employees";
+    var portalUser = User as PortalPrincipal;
+    bool canEdit = portalUser != null && (portalUser.RoleName == "SuperAdmin" || portalUser.RoleName == "HRAdmin");
+    var departments = ViewBag.Departments as IEnumerable<Department>;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Employee Directory</h1>
+        <p class="text-muted mb-0">Scoped automatically via stored procedure <code>usp_GetEmployeesByRoleScope</code>.</p>
+    </div>
+    @if (canEdit)
+    {
+        <a href="@Url.Action("Create", "Employees")" class="btn btn-primary btn-touch">+ Add Employee</a>
+    }
+</div>
+
+<div class="portal-card p-3 p-md-4 mb-4">
+    <div class="row g-2">
+        <div class="col-12 col-md-7">
+            <label for="filter-search" class="form-label small fw-semibold">Search</label>
+            <input id="filter-search" type="search" class="form-control" placeholder="Search name, code, email, or title..." value="@ViewBag.SearchTerm" />
+        </div>
+        <div class="col-12 col-md-5">
+            <label for="filter-department" class="form-label small fw-semibold">Department</label>
+            <select id="filter-department" class="form-select">
+                <option value="">All Departments</option>
+                @if (departments != null)
+                {
+                    foreach (var d in departments)
+                    {
+                        <option value="@d.DepartmentId" @(ViewBag.SelectedDepartmentId == d.DepartmentId ? "selected" : "")>
+                            @d.DepartmentName (@d.DepartmentCode)
+                        </option>
+                    }
+                }
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="portal-card p-3 p-md-4">
+    <div class="table-responsive">
+        <table class="table align-middle mobile-stack-table mb-0">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Employee</th>
+                    <th>Job Title</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody id="employee-table-body"
+                   data-endpoint="@Url.Action("Index", "Employees")"
+                   data-can-edit="@canEdit.ToString().ToLowerInvariant()">
+                @foreach (var emp in Model)
+                {
+                    <tr>
+                        <td data-label="Code" class="fw-semibold">@emp.EmployeeCode</td>
+                        <td data-label="Employee">
+                            <div>@emp.FullName</div>
+                            <div class="small text-muted">@emp.Email</div>
+                        </td>
+                        <td data-label="Title">@emp.JobTitle</td>
+                        <td data-label="Department">@emp.DepartmentName</td>
+                        <td data-label="Role"><span class="role-pill role-@emp.RoleName">@emp.RoleName</span></td>
+                        <td data-label="Status"><span class="badge bg-success-subtle text-success">@emp.EmploymentStatus</span></td>
+                        <td data-label="Action" class="text-md-end">
+                            @if (canEdit)
+                            {
+                                <a href="@Url.Action("Edit", "Employees", new { id = emp.EmployeeId })" class="btn btn-sm btn-outline-primary btn-touch">Edit</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Read-only</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

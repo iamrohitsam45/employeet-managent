@@ -1,0 +1,126 @@
+@using EmployeeManagementPortal.Security
+@model IList<ApprovalRequest>
+@{
+    ViewBag.Title = "Approval Workflows";
+    var portalUser = User as PortalPrincipal;
+    string currentRole = portalUser?.RoleName ?? "";
+    int currentUserId = portalUser?.UserId ?? 0;
+}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-4">
+        <div class="portal-card p-3 p-md-4">
+            <h1 class="h5 fw-bold mb-3">Submit Workflow Request</h1>
+            @using (Html.BeginForm("Create", "Approvals", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="RequestType">Request Type</label>
+                    <select id="RequestType" name="RequestType" class="form-select" required>
+                        <option value="Leave">Leave Request</option>
+                        <option value="ProfileChange">Profile Change</option>
+                        <option value="Promotion">Promotion / Role Change</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="Title">Title</label>
+                    <input id="Title" name="Title" class="form-control" required minlength="5" maxlength="140" placeholder="Short summary..." />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="Details">Details</label>
+                    <textarea id="Details" name="Details" class="form-control" rows="3" required minlength="10" maxlength="1000" placeholder="Justification & dates..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-touch">Submit for Approval</button>
+            }
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+        <div class="portal-card p-3 p-md-4">
+            <h2 class="h5 fw-bold mb-3">Two-Stage Approval Queue (Manager &rarr; HR)</h2>
+            @Html.AntiForgeryToken()
+
+            @foreach (var req in Model)
+            {
+                bool canManagerAct = req.Status == "Pending" && req.CurrentStage == "PendingManager" && (currentRole == "Manager" || currentRole == "SuperAdmin");
+                bool canHrAct = req.Status == "Pending" && req.CurrentStage == "PendingHR" && (currentRole == "HRAdmin" || currentRole == "SuperAdmin");
+                bool canCancel = req.Status == "Pending" && (req.Employee.UserId == currentUserId || currentRole == "SuperAdmin");
+
+                <div class="border rounded p-3 mb-3">
+                    <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                        <div>
+                            <span class="badge bg-secondary-subtle text-secondary me-1">#@req.RequestId @req.RequestType</span>
+                            <strong>@req.Title</strong>
+                            <div class="small text-muted">
+                                Requester: @req.Employee.FirstName @req.Employee.LastName (@req.Employee.Department.DepartmentName)
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-light text-dark border">@req.CurrentStage</span>
+                            <span class="badge bg-primary-subtle text-primary">@req.Status</span>
+                        </div>
+                    </div>
+
+                    <p class="small my-2">@req.Details</p>
+
+                    <div class="workflow-timeline small text-muted mb-2">
+                        @foreach (var act in req.Actions.OrderBy(a => a.ActionAt))
+                        {
+                            <div class="workflow-timeline-item">
+                                <strong>@act.Decision</strong> at <em>@act.Stage</em> by @act.ActorUser.Username &mdash; @act.Remarks
+                            </div>
+                        }
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (canManagerAct || canHrAct)
+                        {
+                            <button type="button" class="btn btn-sm btn-success btn-touch js-open-decision"
+                                    data-request-id="@req.RequestId" data-decision="Approved" data-title="@req.Title">
+                                Approve (@(canManagerAct ? "Stage 1" : "Stage 2 HR"))
+                            </button>
+                            <button type="button" class="btn btn-sm btn-danger btn-touch js-open-decision"
+                                    data-request-id="@req.RequestId" data-decision="Rejected" data-title="@req.Title">
+                                Reject
+                            </button>
+                        }
+                        @if (canCancel)
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-secondary btn-touch js-open-decision"
+                                    data-request-id="@req.RequestId" data-decision="Cancelled" data-title="@req.Title">
+                                Cancel
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="approvalDecisionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="approval-decision-form" action="@Url.Action("Decide", "Approvals")" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="decision-modal-title">Workflow Decision</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted" id="decision-request-summary"></p>
+                    <input type="hidden" id="decision-request-id" name="RequestId" />
+                    <input type="hidden" id="decision-type" name="Decision" />
+                    <div class="mb-2">
+                        <label for="decision-remarks" class="form-label fw-semibold">Reviewer Remarks</label>
+                        <textarea id="decision-remarks" name="Remarks" class="form-control" rows="3" required minlength="3"></textarea>
+                        <div class="invalid-feedback">Please provide audit remarks (at least 3 characters).</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Confirm Action</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

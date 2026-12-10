@@ -1,0 +1,134 @@
+:root {
+    --portal-bg: #f4f6f9;
+    --portal-surface: #ffffff;
+    --portal-navy: #0f2744;
+    --portal-accent: #1d6ef0;
+    --portal-accent-hover: #1454bd;
+    --portal-border: #dce3ec;
+    --portal-text: #1c2430;
+    --portal-muted: #5d6b7e;
+    --portal-radius: 0.65rem;
+}
+
+body {
+    background-color: var(--portal-bg);
+    color: var(--portal-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.portal-navbar {
+    background: linear-gradient(135deg, var(--portal-navy) 0%, #163a63 100%);
+    box-shadow: 0 2px 10px rgba(15, 39, 68, 0.16);
+}
+
+.portal-card {
+    background: var(--portal-surface);
+    border: 1px solid var(--portal-border);
+    border-radius: var(--portal-radius);
+    box-shadow: 0 2px 6px rgba(15, 39, 68, 0.04);
+}
+
+.kpi-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border-left: 4px solid var(--portal-accent);
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 39, 68, 0.08);
+}
+
+.kpi-value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--portal-navy);
+}
+
+.role-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+.role-SuperAdmin { background: #fbe9e7; color: #b71c1c; }
+.role-HRAdmin    { background: #e8eaf6; color: #283593; }
+.role-Manager    { background: #e0f2f1; color: #00695c; }
+.role-TeamLead   { background: #fff8e1; color: #ef6c00; }
+.role-Employee   { background: #e3f2fd; color: #1565c0; }
+
+.stage-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 0.375rem;
+    font-weight: 600;
+}
+
+.workflow-timeline {
+    border-left: 2px solid var(--portal-border);
+    margin-left: 0.5rem;
+    padding-left: 1rem;
+}
+
+.workflow-timeline-item {
+    position: relative;
+    padding-bottom: 0.75rem;
+}
+
+.workflow-timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -1.35rem;
+    top: 0.3rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--portal-accent);
+}
+
+/* Mobile-first responsiveness improvements */
+@media (max-width: 767.98px) {
+    .kpi-value {
+        font-size: 1.5rem;
+    }
+
+    .mobile-stack-table thead {
+        display: none;
+    }
+
+    .mobile-stack-table tbody tr {
+        display: block;
+        border: 1px solid var(--portal-border);
+        border-radius: 0.5rem;
+        margin-bottom: 0.75rem;
+        padding: 0.75rem;
+        background: #fff;
+    }
+
+    .mobile-stack-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: none;
+        padding: 0.35rem 0;
+        text-align: right;
+    }
+
+    .mobile-stack-table tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--portal-muted);
+        text-align: left;
+        margin-right: 1rem;
+    }
+
+    .btn-touch {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

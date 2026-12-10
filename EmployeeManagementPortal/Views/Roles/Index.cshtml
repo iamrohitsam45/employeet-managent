@@ -1,0 +1,69 @@
+@model IList<User>
+@{
+    ViewBag.Title = "Role Access Control";
+    var roles = ViewBag.Roles as IList<Role>;
+}
+
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">5-Role Access Matrix &amp; Assignment</h1>
+    <p class="text-muted mb-0">Restricted to <code>SuperAdmin</code> via <code>[RoleAuthorize("SuperAdmin")]</code>.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    @if (roles != null)
+    {
+        foreach (var r in roles)
+        {
+            <div class="col-12 col-md-6 col-xl">
+                <div class="portal-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="role-pill role-@r.RoleName">@r.RoleName</span>
+                        <span class="small text-muted">Level @r.HierarchyLevel</span>
+                    </div>
+                    <p class="small text-muted mb-0">@r.Description</p>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<div class="portal-card p-3 p-md-4">
+    <div class="table-responsive">
+        <table class="table align-middle mobile-stack-table mb-0">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Current Role</th>
+                    <th class="text-end">Assign Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td data-label="Username" class="fw-semibold">@u.Username</td>
+                        <td data-label="Employee">@(u.Employee != null ? $"{u.Employee.FirstName} {u.Employee.LastName}" : "-")</td>
+                        <td data-label="Department">@(u.Employee?.Department?.DepartmentName ?? "-")</td>
+                        <td data-label="Role"><span class="role-pill role-@u.Role.RoleName">@u.Role.RoleName</span></td>
+                        <td data-label="Assign" class="text-md-end">
+                            @using (Html.BeginForm("AssignRole", "Roles", FormMethod.Post, new { @class = "d-inline-flex gap-2 align-items-center" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="userId" value="@u.UserId" />
+                                <select name="roleId" class="form-select form-select-sm w-auto">
+                                    @foreach (var r in roles)
+                                    {
+                                        <option value="@r.RoleId" @(r.RoleId == u.RoleId ? "selected" : "")>@r.RoleName</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary btn-touch">Update</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

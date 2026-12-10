@@ -1,0 +1,39 @@
+@model LoginViewModel
+@{
+    ViewBag.Title = "Sign In";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <div class="portal-card p-4 p-md-5">
+            <h1 class="h4 fw-bold mb-1">Portal Sign In</h1>
+            <p class="text-muted small mb-4">Forms-authenticated access across 5 enterprise roles.</p>
+
+            @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.ReturnUrl)
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small" })
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.UsernameOrEmail, new { @class = "form-label fw-semibold" })
+                    @Html.TextBoxFor(m => m.UsernameOrEmail, new { @class = "form-control", required = "required", placeholder = "username or email" })
+                    @Html.ValidationMessageFor(m => m.UsernameOrEmail, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Password, new { @class = "form-label fw-semibold" })
+                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", required = "required", placeholder = "Enter password" })
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="form-check mb-4">
+                    @Html.CheckBoxFor(m => m.RememberMe, new { @class = "form-check-input" })
+                    @Html.LabelFor(m => m.RememberMe, new { @class = "form-check-label small" })
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 btn-touch fw-semibold">Sign In</button>
+            }
+        </div>
+    </div>
+</div>
